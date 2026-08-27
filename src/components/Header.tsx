@@ -16,7 +16,8 @@ import {
   BookOpen,
   Building2,
   ShieldCheck,
-  ExternalLink
+  ExternalLink,
+  Sliders
 } from 'lucide-react';
 import { CAMPUSES, SCHOOL_GENERAL_INFO } from '../data/schoolData';
 
@@ -28,6 +29,7 @@ interface HeaderProps {
   openTeacherPortalModal: () => void;
   openAdminPortalModal: () => void;
   openVisitModal: () => void;
+  openSiteEditorModal?: () => void;
   selectedCampus: 'all' | 'matola' | 'maputo';
   setSelectedCampus: (campus: 'all' | 'matola' | 'maputo') => void;
 }
@@ -40,41 +42,27 @@ export const Header: React.FC<HeaderProps> = ({
   openTeacherPortalModal,
   openAdminPortalModal,
   openVisitModal,
+  openSiteEditorModal,
   selectedCampus,
   setSelectedCampus,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      // Check if scrolled past top threshold
-      setIsScrolled(currentScrollY > 20);
-
-      // Auto-hide when scrolling down, show when scrolling up or at top
-      if (currentScrollY <= 20) {
-        setIsVisible(true);
-      } else if (currentScrollY > lastScrollY.current + 8) {
-        // Scrolling down -> hide header
-        setIsVisible(false);
-        setActiveDropdown(null);
-        if (mobileMenuOpen) setMobileMenuOpen(false);
-      } else if (currentScrollY < lastScrollY.current - 8) {
-        // Scrolling up -> show header
-        setIsVisible(true);
-      }
-
-      lastScrollY.current = currentScrollY;
+      const currentScrollY =
+        window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
+      setIsScrolled(currentScrollY > 10);
     };
+
+    // Check initial position immediately on mount (handles Chrome scroll restoration & deep links)
+    handleScroll();
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [mobileMenuOpen]);
+  }, []);
 
   const navItems = [
     { id: 'inicio', label: 'Início' },
@@ -117,19 +105,9 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header
-      className={`sticky top-0 z-40 w-full transition-transform duration-300 ease-in-out ${
-        isVisible ? 'translate-y-0' : '-translate-y-full pointer-events-none'
-      }`}
-    >
+    <header className="sticky top-0 z-40 w-full transition-all duration-200">
       {/* Top Institutional Bar with Campus Selector & Emergency Contacts */}
-      <div
-        className={`bg-[#042611] text-slate-100 text-xs px-4 border-b border-[#084C24]/30 hidden md:block transition-all duration-300 overflow-hidden ${
-          isScrolled
-            ? 'max-h-0 py-0 opacity-0 pointer-events-none border-b-0 -translate-y-2'
-            : 'max-h-16 py-1.5 opacity-100 translate-y-0'
-        }`}
-      >
+      <div className="bg-[#042611] text-slate-100 text-xs py-1.5 px-4 border-b border-[#084C24]/30 hidden md:block">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Quick campus switch & announcement */}
           <div className="flex items-center gap-6">
@@ -186,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Contact shortcuts & Fast Portal access */}
-          <div className="flex items-center gap-4 text-[11px]">
+          <div className="flex items-center gap-3 text-[11px]">
             <a
               href="tel:+258843124590"
               className="flex items-center gap-1.5 text-slate-200 hover:text-white transition-colors font-medium"
@@ -201,6 +179,18 @@ export const Header: React.FC<HeaderProps> = ({
               <Mail className="w-3.5 h-3.5 text-white" />
               <span>info@colegioparaiso.ac.mz</span>
             </a>
+
+            {openSiteEditorModal && (
+              <button
+                id="header-cms-top-btn"
+                onClick={openSiteEditorModal}
+                className="text-emerald-200 hover:text-white font-semibold flex items-center gap-1 text-[11px] bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-500/40 px-2.5 py-0.5 rounded transition-all shadow-xs"
+                title="Editar fotos da galeria e informações do site"
+              >
+                <Sliders className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Editar Site / CMS</span>
+              </button>
+            )}
 
             <button
               id="header-teacher-top-btn"
@@ -422,6 +412,19 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Mobile Buttons */}
           <div className="mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 gap-2.5">
+            {openSiteEditorModal && (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openSiteEditorModal();
+                }}
+                className="w-full py-2.5 px-4 rounded-lg border border-emerald-500/40 font-bold text-emerald-950 bg-emerald-50 text-xs flex items-center justify-center gap-2"
+              >
+                <Sliders className="w-4 h-4 text-emerald-700" />
+                Editar Fotos da Galeria & Informações (CMS)
+              </button>
+            )}
+
             <button
               onClick={() => {
                 setMobileMenuOpen(false);

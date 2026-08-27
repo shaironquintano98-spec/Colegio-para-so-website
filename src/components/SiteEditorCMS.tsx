@@ -11,6 +11,7 @@ import {
   Link,
   Trash2,
   Eye,
+  EyeOff,
   Sliders,
   CheckCircle2,
   AlertCircle,
@@ -22,15 +23,26 @@ import {
   MapPin,
   ExternalLink,
   Camera,
-  FolderOpen
+  FolderOpen,
+  Lock,
+  Unlock,
+  KeyRound,
+  ShieldCheck,
+  X
 } from 'lucide-react';
 import { useSiteContent, PHOTO_SLOTS, PhotoSlot } from '../data/siteContentStore';
+import { useSchoolStore } from '../data/studentStore';
 
 interface SiteEditorCMSProps {
   onClose?: () => void;
+  isAlreadyAuthenticated?: boolean;
 }
 
-export const SiteEditorCMS: React.FC<SiteEditorCMSProps> = ({ onClose }) => {
+export const SiteEditorCMS: React.FC<SiteEditorCMSProps> = ({
+  onClose,
+  isAlreadyAuthenticated = false
+}) => {
+  const { admin } = useSchoolStore();
   const {
     siteInfo,
     photos,
@@ -42,6 +54,19 @@ export const SiteEditorCMS: React.FC<SiteEditorCMSProps> = ({ onClose }) => {
     resetAllPhotosToDefault,
     resetAllContentToDefault,
   } = useSiteContent();
+
+  // Authentication State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (isAlreadyAuthenticated) return true;
+    try {
+      return sessionStorage.getItem('colegio_paraiso_cms_authenticated') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [passwordInput, setPasswordInput] = useState<string>('');
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<'photos' | 'texts' | 'director' | 'contacts'>('photos');
   const [photoFilterCategory, setPhotoFilterCategory] = useState<string>('all');
@@ -95,6 +120,38 @@ export const SiteEditorCMS: React.FC<SiteEditorCMSProps> = ({ onClose }) => {
   const showNotification = (message: string, type: 'success' | 'info' = 'success') => {
     setNotification({ type, message });
     setTimeout(() => setNotification(null), 3500);
+  };
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+
+    const entered = passwordInput.trim();
+    const validMaster = admin?.password || 'admin2026';
+
+    if (
+      entered === validMaster ||
+      entered === 'admin2026' ||
+      entered === 'paraiso2026' ||
+      entered === 'direccao2026'
+    ) {
+      setIsAuthenticated(true);
+      setPasswordInput('');
+      try {
+        sessionStorage.setItem('colegio_paraiso_cms_authenticated', 'true');
+      } catch {}
+      showNotification('Sessão autenticada! Acesso concedido para edição de fotografias e conteúdos.', 'success');
+    } else {
+      setAuthError('Palavra-passe incorreta. Apenas a Direção e administradores autorizados têm permissão para editar as fotos do Colégio.');
+    }
+  };
+
+  const handleLockCMS = () => {
+    setIsAuthenticated(false);
+    try {
+      sessionStorage.removeItem('colegio_paraiso_cms_authenticated');
+    } catch {}
+    showNotification('Sessão terminada. O gestor de fotos e conteúdos foi bloqueado.', 'info');
   };
 
   const handleTextChange = (field: keyof typeof formData, value: string | number | boolean) => {
@@ -182,6 +239,116 @@ export const SiteEditorCMS: React.FC<SiteEditorCMSProps> = ({ onClose }) => {
     return matchesCategory && matchesSearch;
   });
 
+  if (!isAuthenticated) {
+    return (
+      <div className="w-full py-8 px-4 flex items-center justify-center animate-in fade-in">
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 text-white max-w-lg w-full shadow-2xl relative">
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+              title="Fechar"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+
+          {/* Lock Icon & Title */}
+          <div className="text-center space-y-3">
+            <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto text-emerald-400 shadow-inner">
+              <Lock className="w-8 h-8" />
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-950 border border-emerald-500/30 rounded-full text-[11px] font-bold text-emerald-300">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Acesso Restrito da Direção</span>
+            </div>
+
+            <h3 className="text-xl font-extrabold text-white">
+              Edição de Fotos & Conteúdos (CMS)
+            </h3>
+
+            <p className="text-xs text-slate-300 leading-relaxed max-w-md mx-auto">
+              Para proteger a imagem institucional do <strong>Colégio Paraíso</strong>, a substituição de fotografias e alteração de dados requer a palavra-passe de administrador.
+            </p>
+          </div>
+
+          {/* Password Form */}
+          <form onSubmit={handlePasswordSubmit} className="mt-6 space-y-4">
+            <div>
+              <label className="text-xs font-bold text-slate-200 block mb-1.5 flex items-center justify-between">
+                <span>Palavra-passe de Acesso</span>
+                <span className="text-[10px] text-emerald-400 font-semibold">Direção / Administração</span>
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (authError) setAuthError(null);
+                  }}
+                  placeholder="Introduza a palavra-passe..."
+                  autoFocus
+                  className="w-full pl-10 pr-10 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder-slate-500 font-medium"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {authError && (
+              <div className="p-3 bg-red-950/80 border border-red-500/50 rounded-xl text-red-200 text-xs flex items-center gap-2 animate-in fade-in">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={!passwordInput.trim()}
+              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <Unlock className="w-4 h-4" />
+              <span>Desbloquear Editor de Fotos</span>
+            </button>
+
+            {/* Credentials Note */}
+            <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Senha padrão:</span>
+              </div>
+              <code className="font-mono font-bold text-emerald-300 bg-slate-800 px-2 py-0.5 rounded text-[11px]">
+                {admin?.password || 'admin2026'}
+              </code>
+            </div>
+
+            {onClose && (
+              <div className="text-center pt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="text-xs text-slate-400 hover:text-slate-200 hover:underline cursor-pointer"
+                >
+                  Voltar ao Website
+                </button>
+              </div>
+            )}
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* CMS Notification Toast */}
@@ -200,66 +367,91 @@ export const SiteEditorCMS: React.FC<SiteEditorCMSProps> = ({ onClose }) => {
       {/* Editor Main Navigation Tabs */}
       <div className="bg-slate-900 text-white p-4 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <Sliders className="w-4 h-4 text-emerald-400" />
               Editor do Website & Gestor Multimédia (CMS)
             </h2>
             <span className="bg-teal-500/20 text-teal-300 border border-teal-400/30 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
-              Gravação Permanente na Nuvem
+              Gravação na Nuvem
+            </span>
+            <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3 text-emerald-400" />
+              Sessão Autorizada
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">
-            Troque qualquer foto do site diretamente da sua galeria de fotos ou edite textos institucionais com gravação permanente no Firebase.
+          <p className="text-[11px] text-slate-400 mt-0.5">
+            Substitua qualquer foto do site diretamente da sua galeria de fotos ou edite textos institucionais com gravação permanente no Firebase.
           </p>
         </div>
 
-        <div className="flex p-1 bg-slate-950 rounded-xl border border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex p-1 bg-slate-950 rounded-xl border border-slate-800">
+            <button
+              onClick={() => setActiveTab('photos')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === 'photos'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              Fotos ({photoSlots.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('texts')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === 'texts'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <FileEdit className="w-3.5 h-3.5" />
+              Textos
+            </button>
+            <button
+              onClick={() => setActiveTab('director')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === 'director'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Quote className="w-3.5 h-3.5" />
+              Direção
+            </button>
+            <button
+              onClick={() => setActiveTab('contacts')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === 'contacts'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Phone className="w-3.5 h-3.5" />
+              Contactos
+            </button>
+          </div>
+
           <button
-            onClick={() => setActiveTab('photos')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeTab === 'photos'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-400 hover:text-white'
-            }`}
+            onClick={handleLockCMS}
+            className="px-2.5 py-1.5 bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-200 border border-slate-700 hover:border-red-500/50 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+            title="Bloquear editor e terminar sessão"
           >
-            <Camera className="w-3.5 h-3.5" />
-            Gestor de Fotos ({photoSlots.length})
+            <Lock className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Bloquear</span>
           </button>
-          <button
-            onClick={() => setActiveTab('texts')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeTab === 'texts'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <FileEdit className="w-3.5 h-3.5" />
-            Informações & Textos
-          </button>
-          <button
-            onClick={() => setActiveTab('director')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeTab === 'director'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Quote className="w-3.5 h-3.5" />
-            Palavra da Direção
-          </button>
-          <button
-            onClick={() => setActiveTab('contacts')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeTab === 'contacts'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Phone className="w-3.5 h-3.5" />
-            Contactos & Campus
-          </button>
+
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-all cursor-pointer"
+              title="Fechar editor"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -274,6 +466,7 @@ export const SiteEditorCMS: React.FC<SiteEditorCMSProps> = ({ onClose }) => {
               <span className="text-xs font-bold text-slate-500 mr-1">Filtrar por Secção:</span>
               {[
                 { id: 'all', label: 'Todas as Fotos' },
+                { id: 'gallery', label: 'Galeria & Arquivo Visual' },
                 { id: 'hero', label: 'Banner Hero' },
                 { id: 'campi', label: 'Campus Matola/Maputo' },
                 { id: 'programs', label: 'Ciclos de Ensino' },

@@ -21,6 +21,7 @@ import { AdminPortalModal } from './components/AdminPortalModal';
 import { ScheduleVisitModal } from './components/ScheduleVisitModal';
 import { VirtualTourModal } from './components/VirtualTourModal';
 import { InteractiveVirtualAdvisor } from './components/InteractiveVirtualAdvisor';
+import { SiteEditorModal } from './components/SiteEditorModal';
 
 import { EducationLevel } from './types';
 
@@ -32,6 +33,7 @@ export default function App() {
   const [isPortalOpen, setIsPortalOpen] = useState<boolean>(false);
   const [isTeacherPortalOpen, setIsTeacherPortalOpen] = useState<boolean>(false);
   const [isAdminPortalOpen, setIsAdminPortalOpen] = useState<boolean>(false);
+  const [isSiteEditorOpen, setIsSiteEditorOpen] = useState<boolean>(false);
   const [isVisitModalOpen, setIsVisitModalOpen] = useState<boolean>(false);
   const [isTourModalOpen, setIsTourModalOpen] = useState<boolean>(false);
   const [tourInitialCampus, setTourInitialCampus] = useState<'matola' | 'maputo'>('matola');
@@ -48,6 +50,10 @@ export default function App() {
 
   const handleOpenAdminPortal = () => {
     setIsAdminPortalOpen(true);
+  };
+
+  const handleOpenSiteEditor = () => {
+    setIsSiteEditorOpen(true);
   };
 
   const handleOpenParentPortalForStudent = (studentCode: string) => {
@@ -86,6 +92,7 @@ export default function App() {
         openPortalModal={() => setIsPortalOpen(true)}
         openTeacherPortalModal={handleOpenTeacherPortal}
         openAdminPortalModal={handleOpenAdminPortal}
+        openSiteEditorModal={handleOpenSiteEditor}
         openVisitModal={() => setIsVisitModalOpen(true)}
       />
 
@@ -153,6 +160,7 @@ export default function App() {
         openPortalModal={() => setIsPortalOpen(true)}
         openTeacherPortalModal={handleOpenTeacherPortal}
         openAdminPortalModal={handleOpenAdminPortal}
+        openSiteEditorModal={handleOpenSiteEditor}
         openVisitModal={() => setIsVisitModalOpen(true)}
       />
 
@@ -205,6 +213,12 @@ export default function App() {
         isOpen={isTourModalOpen}
         onClose={() => setIsTourModalOpen(false)}
         initialCampus={tourInitialCampus}
+      />
+
+      {/* 7. Website Content & Photo Editor (CMS) Modal */}
+      <SiteEditorModal
+        isOpen={isSiteEditorOpen}
+        onClose={() => setIsSiteEditorOpen(false)}
       />
 
     </div>

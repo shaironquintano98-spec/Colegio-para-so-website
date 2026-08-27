@@ -1150,7 +1150,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({
               {/* TAB 5: SITE EDITOR CMS */}
               {activeTab === 'editor' && (
                 <div className="p-4 sm:p-6 animate-in fade-in">
-                  <SiteEditorCMS />
+                  <SiteEditorCMS isAlreadyAuthenticated={true} />
                 </div>
               )}
 

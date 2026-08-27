@@ -29,7 +29,7 @@ export interface SiteInfoData {
 export interface PhotoSlot {
   id: string;
   title: string;
-  category: 'hero' | 'campi' | 'programs' | 'activities' | 'about' | 'tour' | 'news';
+  category: 'hero' | 'gallery' | 'campi' | 'programs' | 'activities' | 'about' | 'tour' | 'news';
   categoryLabel: string;
   location: string;
   aspectRatio: string;
@@ -53,6 +53,119 @@ export const PHOTO_SLOTS: PhotoSlot[] = [
       { name: 'Entrada Escolar & Biblioteca Aberta', url: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=2000&q=80' },
       { name: 'Sala de Aula Tecnológica', url: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=2000&q=80' },
       { name: 'Piscina & Complexo Desportivo', url: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=2000&q=80' }
+    ]
+  },
+  {
+    id: 'archive_estudo_1',
+    title: 'Galeria 1: Aulas Práticas & Concentração em Sala',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 1 (Estudo)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Concentração & Cadernos', url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Alunos em Grupo de Estudo', url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Sala Climatizada com Professor', url: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1400&q=85' }
+    ]
+  },
+  {
+    id: 'archive_ciencias_1',
+    title: 'Galeria 2: Laboratório Experimental de Ciências & Química',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 2 (Ciências)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Microscópios & Reagentes', url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Experiência de Física & Vidraria', url: 'https://images.unsplash.com/photo-1564069114553-7215e1ff1890?auto=format&fit=crop&w=1400&q=85' }
+    ]
+  },
+  {
+    id: 'archive_desporto_1',
+    title: 'Galeria 3: Natação Curricular na Piscina Semi-Olímpica',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 3 (Natação)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Piscina Coberta Semi-Olímpica', url: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Treino Aquático & Pistas', url: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1400&q=85' }
+    ]
+  },
+  {
+    id: 'archive_stem_1',
+    title: 'Galeria 4: Robótica Educativa & Programação LEGO',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 4 (STEM)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Bancada de Robótica LEGO', url: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Programação de Computadores', url: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1400&q=85' }
+    ]
+  },
+  {
+    id: 'archive_infantil_1',
+    title: 'Galeria 5: Desenvolvimento Lúdico & Primeira Infância',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 5 (Infantil)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Parque Infantil & Brinquedos', url: 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Atividades Sensoriais Jardim', url: 'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?auto=format&fit=crop&w=1400&q=85' }
+    ]
+  },
+  {
+    id: 'archive_biblioteca_1',
+    title: 'Galeria 6: Biblioteca Central & Espaço de Leitura',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 6 (Biblioteca)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Biblioteca Silenciosa & Livros', url: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Sala de Leitura Climatizada', url: 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1400&q=85' }
+    ]
+  },
+  {
+    id: 'archive_artes_1',
+    title: 'Galeria 7: Educação Artística, Expressão & Criatividade',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 7 (Artes)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Pintura & Artes Plásticas', url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Música & Instrumentos', url: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1400&q=85' }
+    ]
+  },
+  {
+    id: 'archive_quadra_1',
+    title: 'Galeria 8: Pavilhão Polidesportivo & Torneios',
+    category: 'gallery',
+    categoryLabel: 'Galeria & Arquivo Visual',
+    location: 'Secção Arquivo Visual & Galeria - Foto 8 (Desporto)',
+    aspectRatio: '16:9',
+    recommendedSize: '1400x900px',
+    defaultUrl: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1400&q=85',
+    presets: [
+      { name: 'Pavilhão Polidesportivo Coberto', url: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1400&q=85' },
+      { name: 'Campo de Jogos e Futsal', url: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1400&q=85' }
     ]
   },
   {

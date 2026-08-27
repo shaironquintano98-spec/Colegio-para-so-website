@@ -8,7 +8,8 @@ import {
   GraduationCap,
   ShieldCheck,
   CheckCircle2,
-  Heart
+  Heart,
+  Sliders
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { SCHOOL_GENERAL_INFO, CAMPUSES } from '../data/schoolData';
@@ -19,6 +20,7 @@ interface FooterProps {
   openTeacherPortalModal?: () => void;
   openAdminPortalModal?: () => void;
   openVisitModal: () => void;
+  openSiteEditorModal?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -27,6 +29,7 @@ export const Footer: React.FC<FooterProps> = ({
   openTeacherPortalModal,
   openAdminPortalModal,
   openVisitModal,
+  openSiteEditorModal,
 }) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -154,6 +157,14 @@ export const Footer: React.FC<FooterProps> = ({
                 <li>
                   <button onClick={openAdminPortalModal} className="text-[#084C24] hover:text-[#06381a] hover:underline transition-colors text-left font-medium">
                     Área da Direção (Gestão de Docentes & Alunos)
+                  </button>
+                </li>
+              )}
+              {openSiteEditorModal && (
+                <li>
+                  <button onClick={openSiteEditorModal} className="text-emerald-700 hover:text-emerald-900 hover:underline transition-colors text-left font-bold flex items-center gap-1.5">
+                    <Sliders className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Editar Fotos & Conteúdo (CMS)</span>
                   </button>
                 </li>
               )}

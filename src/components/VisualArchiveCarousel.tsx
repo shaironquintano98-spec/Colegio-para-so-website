@@ -14,7 +14,8 @@ import {
   FlaskConical,
   Heart,
   Smile,
-  Layers
+  Layers,
+  Sliders
 } from 'lucide-react';
 import { useSiteContent } from '../data/siteContentStore';
 
@@ -28,7 +29,13 @@ interface ArchivePhoto {
   url: string;
 }
 
-export const VisualArchiveCarousel: React.FC = () => {
+interface VisualArchiveCarouselProps {
+  openSiteEditor?: () => void;
+}
+
+export const VisualArchiveCarousel: React.FC<VisualArchiveCarouselProps> = ({
+  openSiteEditor
+}) => {
   const { getPhoto } = useSiteContent();
   const [activeCategory, setActiveCategory] = useState<string>('todos');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
