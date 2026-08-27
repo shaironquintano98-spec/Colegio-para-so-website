@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Student record with academic history, grades, attendance and tuition status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique student identifier" },
+        "studentNumber": { "type": "string", "description": "School matriculation number" },
+        "fullName": { "type": "string", "description": "Full name of the student" },
+        "gradeLevel": { "type": "string", "description": "Grade level / Class" },
+        "classRoom": { "type": "string", "description": "Assigned classroom / Turma" },
+        "campus": { "type": "string", "description": "Assigned school campus" },
+        "guardianName": { "type": "string", "description": "Name of legal guardian" },
+        "guardianPhone": { "type": "string", "description": "Contact telephone of guardian" },
+        "guardianEmail": { "type": "string", "description": "Email of guardian" },
+        "tuitionStatus": { "type": "string", "description": "Current payment status" }
+      },
+      "required": ["id", "studentNumber", "fullName", "gradeLevel", "campus"]
+    },
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Teacher profile and pedagogical allocations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique teacher identifier" },
+        "name": { "type": "string", "description": "Full name of teacher" },
+        "subject": { "type": "string", "description": "Primary teaching subject" },
+        "email": { "type": "string", "description": "Institutional email" }
+      },
+      "required": ["id", "name", "subject"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Institutional content and photographs for the website",
+      "type": "object",
+      "properties": {
+        "info": { "type": "object", "description": "School information and notices" },
+        "photos": { "type": "object", "description": "Configured photographs map" }
+      }
+    }
+  },
+  "firestore": {
+    "/colegio_paraiso_data/{docId}": {
+      "schema": "SiteContent",
+      "description": "Central registry documents for students, teachers, site configuration and administration"
+    }
+  }
+}

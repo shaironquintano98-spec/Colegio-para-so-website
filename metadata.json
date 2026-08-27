@@ -1,0 +1,6 @@
+{
+  "name": "Centro Infantil e Colégio O Paraíso",
+  "description": "Portal oficial e moderno do Centro Infantil e Colégio O Paraíso (Matola e Maputo, Moçambique) com matrículas online, portal do encarregado de educação, simulador de propinas e recursos pedagógicos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
