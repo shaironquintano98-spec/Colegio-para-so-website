@@ -47,21 +47,65 @@ export const Header: React.FC<HeaderProps> = ({
   setSelectedCampus,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let lastScrollY = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
+    let ticking = false;
+    let isInitialized = false;
+
+    // Grace period for Chrome scroll restoration & anchor links
+    const initTimer = setTimeout(() => {
+      isInitialized = true;
+      lastScrollY = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
+    }, 400);
+
+    const updateScroll = () => {
       const currentScrollY =
         window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
-      setIsScrolled(currentScrollY > 10);
+
+      setIsScrolled(currentScrollY > 15);
+
+      if (!isInitialized) {
+        lastScrollY = currentScrollY;
+        ticking = false;
+        return;
+      }
+
+      // If we are at the top of the page, always show header
+      if (currentScrollY < 60) {
+        setIsVisible(true);
+      } else {
+        const delta = currentScrollY - lastScrollY;
+        // Scrolling DOWN -> Hide the header with smooth transition
+        if (delta > 10) {
+          setIsVisible(false);
+          setActiveDropdown(null);
+        }
+        // Scrolling UP -> Reveal the header with smooth transition
+        else if (delta < -8) {
+          setIsVisible(true);
+        }
+      }
+
+      lastScrollY = Math.max(0, currentScrollY);
+      ticking = false;
     };
 
-    // Check initial position immediately on mount (handles Chrome scroll restoration & deep links)
-    handleScroll();
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScroll);
+        ticking = true;
+      }
+    };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      clearTimeout(initTimer);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const navItems = [
@@ -105,7 +149,13 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full transition-all duration-200">
+    <header
+      className={`sticky top-0 z-40 w-full transition-all duration-300 ease-in-out transform ${
+        isVisible || mobileMenuOpen
+          ? 'translate-y-0 opacity-100'
+          : '-translate-y-full opacity-0 pointer-events-none'
+      }`}
+    >
       {/* Top Institutional Bar with Campus Selector & Emergency Contacts */}
       <div className="bg-[#042611] text-slate-100 text-xs py-1.5 px-4 border-b border-[#084C24]/30 hidden md:block">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
