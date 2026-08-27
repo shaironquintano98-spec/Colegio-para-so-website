@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Logo } from './Logo';
 import {
   Phone,
@@ -44,16 +44,37 @@ export const Header: React.FC<HeaderProps> = ({
   setSelectedCampus,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+      const currentScrollY = window.scrollY;
+
+      // Check if scrolled past top threshold
+      setIsScrolled(currentScrollY > 20);
+
+      // Auto-hide when scrolling down, show when scrolling up or at top
+      if (currentScrollY <= 20) {
+        setIsVisible(true);
+      } else if (currentScrollY > lastScrollY.current + 8) {
+        // Scrolling down -> hide header
+        setIsVisible(false);
+        setActiveDropdown(null);
+        if (mobileMenuOpen) setMobileMenuOpen(false);
+      } else if (currentScrollY < lastScrollY.current - 8) {
+        // Scrolling up -> show header
+        setIsVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
     };
-    window.addEventListener('scroll', handleScroll);
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [mobileMenuOpen]);
 
   const navItems = [
     { id: 'inicio', label: 'Início' },
@@ -96,7 +117,11 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full transition-all duration-300">
+    <header
+      className={`sticky top-0 z-40 w-full transition-transform duration-300 ease-in-out ${
+        isVisible ? 'translate-y-0' : '-translate-y-full pointer-events-none'
+      }`}
+    >
       {/* Top Institutional Bar with Campus Selector & Emergency Contacts */}
       <div
         className={`bg-[#042611] text-slate-100 text-xs px-4 border-b border-[#084C24]/30 hidden md:block transition-all duration-300 overflow-hidden ${
